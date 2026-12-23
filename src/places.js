@@ -2,15 +2,21 @@
 
 const STATED = /\b(?:maks|maksimal|max|maximal|maximum|kuota|quota|slot|limit)\b\.?([^\d\n]{0,12})(\d{1,3})\s*(?:orang|org|peserta|pemain|nama|slot|seat|kursi|tempat|$|[),.!*])(?!\d)/im;
 
-/** { places, emptyUntil }: how many people fit (null when unknown), and up to which number empty lines are written. */
-export function countPlaces(versions, newest, header) {
-  const full = versions.filter(({ isPartial }) => !isPartial);
-  const numbered = full.findLast(({ emptyCount }) => emptyCount > 1)?.lastNumber ?? null;
-  const stated = readStated(header.join("\n"));
+/**
+ * { places, emptyUntil }: how many people fit (null when unknown), and up to which number empty lines are written.
+ * `parts` are this section in the full versions, `newest` the one in the newest (if it is there).
+ */
+export function countPlaces(parts, newest, lines) {
+  const empty = parts.findLast(({ emptyCount }) => emptyCount > 1);
+  const numbered = empty ? sizeOf(empty) : null;
+  const stated = readStated(lines.join("\n"));
   // One empty number at the end can be the last place or only an invitation: it is kept, but nobody is called too many.
-  const invited = newest.emptyCount === 1 ? newest.lastNumber : 0;
+  const invited = newest?.emptyCount === 1 ? sizeOf(newest) : 0;
   return { places: numbered && stated ? Math.max(numbered, stated) : numbered ?? stated, emptyUntil: numbered ?? invited };
 }
+
+// The numbers can go on from the section above.
+const sizeOf = ({ firstNumber, lastNumber }) => lastNumber - Math.max(0, (firstNumber ?? 1) - 1);
 
 function readStated(text) {
   const match = text.match(STATED);

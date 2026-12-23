@@ -62,8 +62,8 @@ test("bullets above a numbered list describe it, they are not names", () => {
 test("empty numbers are places, not names", () => {
   const { versions } = readChat("1. Andi\n2. Budi\n3.\n4. \n5. ...\n6");
   assert.deepEqual(names(versions[0]), ["Andi", "Budi"]);
-  assert.equal(versions[0].emptyCount, 4);
-  assert.equal(versions[0].lastNumber, 6);
+  assert.equal(versions[0].sections[0].emptyCount, 4);
+  assert.equal(versions[0].sections[0].lastNumber, 6);
 });
 
 test("two people who both took the same number stay in one version", () => {

@@ -62,9 +62,9 @@ function renderSummary() {
   if (missing.length > 0) headline.replaceChildren(`${missing.length} nama sempat hilang: `, element("mark", { textContent: shown + more }));
   else headline.textContent = result.versionCount > 1 ? "Tidak ada nama yang hilang" : "Baru ada satu versi";
   byId("versions").textContent = result.versionCount > 1
-    ? `Dari ${result.versionCount} versi. Yang paling bawah dianggap paling baru.`
+    ? `Dari ${result.versionCount} versi. ${result.isReordered ? "Diurutkan dari jam kirimnya." : "Yang paling bawah dianggap paling baru."}`
     : "Tempel juga versi yang lain, supaya nama yang hilang ketahuan.";
-  showText("over", result.overCount > 0 ? `${result.people.length} nama untuk ${result.places} tempat, kelebihan ${result.overCount} nama.` : "");
+  showText("over", result.overCount > 0 ? tellOver(result.people.length, result.places, result.overCount) : "");
 }
 
 function renderQuestions() {
@@ -83,21 +83,42 @@ function labelAnswer({ type, value, label, name, names }) {
   if (type === "same") return value === "yes" ? `${names.join(" dan ")}: orang yang sama` : `${names.join(" dan ")}: dua orang`;
   if (type === "out") return value === "yes" ? `${name} batal ikut` : `${name} tetap ikut`;
   if (type === "twice") return `${name}: ${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+  if (type === "section") return value === "keep" ? `Bagian ${name} masih dipakai` : `Bagian ${name} tidak dipakai lagi (${names.join(", ")})`;
+  if (type === "place") return `${name} masuk ${label}`;
   return `${type === "title" ? "Judul" : "List"}: ${label}`;
 }
 
 function renderPeople() {
-  byId("people").replaceChildren(...result.people.map((person) => {
-    const { id, name, text, status, change } = person;
-    const row = element("li", { className: status === "here" ? "person" : "person is-missing" }, element("p", { className: "name", textContent: text }));
-    if (status !== "here") {
-      const out = button("Batal ikut", () => answer({ type: "out", key: id, value: "yes", label: `${name} batal ikut` }, "headline"), "small");
-      out.setAttribute("aria-label", `${name} batal ikut`);
-      row.append(element("div", { className: "story" }, element("p", { textContent: tellMissing(person) }), out));
-    }
-    if (change) row.append(element("div", { className: "story" }, element("p", { textContent: change.from ? `Catatan dulu: ${change.from}` : `Catatan baru: ${change.to}` }), ...offerNotes(person)));
-    return row;
-  }));
+  let total = 0;
+  const parts = result.sections.map((section) => {
+    const { people, isContinued } = section;
+    const list = element("ol", { className: "people" }, ...people.map((person, i) => showPerson(person, (isContinued ? total : 0) + i + 1)));
+    total += Math.max(people.length, section.emptyUntil);
+    return result.sections.length > 1 ? element("section", { className: "part" }, ...showHeading(section), list) : list;
+  });
+  byId("people").replaceChildren(...parts);
+}
+
+function showHeading({ label, people, places, overCount }) {
+  const count = people.length === 0 ? "belum ada nama" : `${people.length} nama`;
+  const heading = element("div", { className: "part-heading" }, element("h3", { textContent: label || result.listTitle || "Bagian pertama" }), element("p", { textContent: count }));
+  return overCount > 0 ? [heading, element("p", { className: "over", textContent: tellOver(people.length, places, overCount) })] : [heading];
+}
+
+const tellOver = (count, places, over) => `${count} nama untuk ${places} tempat, kelebihan ${over} nama.`;
+
+function showPerson(person, number) {
+  const { id, name, text, status, change, movedFrom } = person;
+  const row = element("li", { className: status === "here" ? "person" : "person is-missing" }, element("p", { className: "name", textContent: text }));
+  row.dataset.number = number;
+  if (status !== "here") {
+    const out = button("Batal ikut", () => answer({ type: "out", key: id, value: "yes", label: `${name} batal ikut` }, "headline"), "small");
+    out.setAttribute("aria-label", `${name} batal ikut`);
+    row.append(element("div", { className: "story" }, element("p", { textContent: tellMissing(person) }), out));
+  }
+  if (movedFrom) row.append(element("div", { className: "story" }, element("p", { textContent: `Tadinya di ${movedFrom}` })));
+  if (change) row.append(element("div", { className: "story" }, element("p", { textContent: change.from ? `Catatan dulu: ${change.from}` : `Catatan baru: ${change.to}` }), ...offerNotes(person)));
+  return row;
 }
 
 function tellMissing({ status, lastVersion, lastSender }) {

@@ -2,21 +2,21 @@
 import { COUNTED } from "./entry.js";
 
 const STAMP = String.raw`(?=[^\]a-z]*\d[.:]\d\d)(?=[^\]a-z]*\d\/\d)[\d/.:,\s]+(?:[ap]\.?m\.?)?`;
-const IN_BRACKETS = new RegExp(String.raw`^\[(?:${STAMP})\]\s*(.*)$`, "i");
-const WITH_DASH = new RegExp(String.raw`^(?:${STAMP})\s+[-–]\s+(.*)$`, "i");
+const IN_BRACKETS = new RegExp(String.raw`^\[(${STAMP})\]\s*(.*)$`, "i");
+const WITH_DASH = new RegExp(String.raw`^(${STAMP})\s+[-–]\s+(.*)$`, "i");
 
-/** Messages with their sender. Text without WhatsApp's prefixes is one message without a sender. */
+/** Messages with their sender and time. Text without WhatsApp's prefixes is one message without a sender. */
 export function readMessages(text) {
   const messages = [];
   for (const raw of cleanText(text).split("\n")) {
-    const rest = (raw.match(IN_BRACKETS) ?? raw.match(WITH_DASH))?.[1];
+    const [, stamp, rest] = raw.match(IN_BRACKETS) ?? raw.match(WITH_DASH) ?? [];
     if (rest === undefined) {
-      if (messages.length === 0) messages.push({ sender: "", isCopied: false, lines: [] });
+      if (messages.length === 0) messages.push({ sender: "", stamp: "", isCopied: false, lines: [] });
       messages.at(-1).lines.push(raw);
       continue;
     }
     const said = rest.match(/^([^:]{1,60}):\s?(.*)$/);
-    messages.push({ sender: said?.[1].trim() ?? "", isCopied: true, isSystem: !said, lines: [said?.[2] ?? rest] });
+    messages.push({ sender: said?.[1].trim() ?? "", stamp, isCopied: true, isSystem: !said, lines: [said?.[2] ?? rest] });
   }
   return messages;
 }

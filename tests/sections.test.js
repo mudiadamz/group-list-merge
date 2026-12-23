@@ -171,3 +171,29 @@ test("headings are no cancellations, and a list with one heading stays one plain
   const plain = mergeChat(chat("Futsal\nPemain:\n1. Andi", "Futsal\nPemain:\n1. Andi\n2. Sari"));
   assert.deepEqual([plain.sections.length, plain.sections[0].label, plain.header], [1, "", ["Futsal", "Pemain:"]]);
 });
+
+// ---- Read wrong at first, found by pasting odd but realistic chats ---------------------
+
+test("one 'Lapangan 2' in the title is not in front of every heading", () => {
+  const list = (field, extra) => `Badminton\nLapangan ${field}\n1. Fajar\n2. Nanda\n\nWaiting list:\n1. Tegar${extra}`;
+  const result = mergeChat(chat(list("2 & 3", ""), list("2 & 3", "\n2. Mirza")));
+  assert.equal(result.sections[1].label, "Waiting list");
+  const other = mergeChat(chat(list(2, "\n2. Mirza"), list(4, "")));
+  assert.deepEqual(other.questions, []);
+  assert.deepEqual(other.sections.map(({ people }) => people.length), [2, 2]);
+});
+
+test("old headings are not shown among the lines that are left", () => {
+  assert.deepEqual(mergeChat(chat("Futsal\nPemain inti\n1. Andi\nCadangan\n1. Eko", "Futsal\nPemain\n1. Andi\nWaiting list\n1. Eko\n2. Oki")).otherLines, []);
+});
+
+test("a heading between signs and with its numbers", () => {
+  assert.deepEqual(mergeChat("Renang\n== PEMAIN ==\n1) Gilang\n== CADANGAN 1-3 ==\n1) Reno").sections.map(({ label }) => label), ["PEMAIN", "CADANGAN"]);
+});
+
+test("one name in two sessions or under two dishes is no question", () => {
+  assert.deepEqual(mergeChat("Mini soccer\nSesi 1\n1. Gilang\n2. Bagas\nSesi 2\n1. Reno\n2. Gilang").questions, []);
+  const menu = "Makan siang\nAyam geprek\n1. Gilang\n2. Laras\nEs teh\n1. Gilang";
+  const result = mergeChat(chat(menu, `${menu}\n2. Reno`, `${menu}\n2. Oki`));
+  assert.deepEqual([result.questions, result.sections.map(({ people }) => people.length)], [[], [2, 3]]);
+});
