@@ -54,7 +54,7 @@ function findBlocks(lines) {
   let current = null;
   let between = [];
   markers.forEach((marker, i) => {
-    const isEntry = marker.kind === "bullet" || (marker.kind === "number" && (!marker.isBare || isNextInLine(marker, current, markers, i)));
+    const isEntry = marker.kind === "bullet" || (marker.kind === "number" && (!marker.isBare || isNextInLine(marker, current, between, markers, i)));
     if (!isEntry) {
       between.push(lines[i]);
       return;
@@ -90,8 +90,12 @@ function dropEmptyBlocks(blocks, gaps) {
 }
 
 // "3 Sari" without a dot counts only where a third name is expected.
-function isNextInLine({ number }, current, markers, i) {
-  if (current && !current.isBulleted && number === current.lastNumber + 1) return true;
+function isNextInLine({ number }, current, between, markers, i) {
+  if (current && !current.isBulleted) {
+    if (number === current.lastNumber + 1) return true;
+    // Two people took the same number, or one was skipped.
+    if (between.length === 0 && (number === current.lastNumber || number === current.lastNumber + 2)) return true;
+  }
   const next = markers.slice(i + 1).find(({ kind }) => kind !== "blank");
   return number === 1 && next?.kind === "number" && next.number === 2;
 }

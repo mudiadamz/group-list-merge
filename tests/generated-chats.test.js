@@ -72,3 +72,54 @@ test("the text that comes out can be pasted again and gives the same list", () =
     assert.deepEqual(again.people.filter(({ status }) => status !== "here"), []);
   }
 });
+
+// Every version in its own style, own lines sent alone, numbers used twice, titles left out or with talk above them.
+function createMessyChat(seed) {
+  const random = createRandom(seed * 7919);
+  const pick = (list) => list[random(list.length)];
+  const pool = [...NAMES].sort(() => random(3) - 1);
+  const isCopied = random(2) === 0;
+  const title = pick(TITLES);
+  let current = pool.splice(0, 2 + random(3));
+  const everyone = [...current];
+  const parts = [];
+  for (let i = 0; i < 4 + random(5) && pool.length > 0; i++) {
+    const mark = pick(MARKS);
+    const own = pool.shift();
+    everyone.push(own);
+    const before = isCopied ? `[23/12 19.${10 + i}] Anggota ${i}: ` : "";
+    if (random(5) === 0 && current.length > 1) parts.push(`${before}${current.length + 1}. ${own}`); // only their own line
+    else {
+      const previous = random(3) === 0 ? current.slice(0, Math.max(1, current.length - 1)) : current;
+      const isTwice = random(6) === 0 && mark(1) !== "- ";
+      const next = [...previous, own];
+      const lines = next.map((name, n) => mark(isTwice && n === next.length - 1 ? n : n + 1) + name + pick(NOTES));
+      if (random(5) === 0) lines.splice(1 + random(lines.length), 0, "yang belum bayar segera ya");
+      const top = random(5) === 0 ? [] : random(6) === 0 ? ["aku ikut ya", ...title] : title;
+      parts.push(before + [...top, ...lines, ...(random(5) === 0 ? ["", "Yang ikut lanjutkan ya"] : [])].join("\n"));
+      current = next;
+    }
+    if (random(3) === 0) parts.push(`${isCopied ? "[23/12 19.40] Tetangga: " : ""}${pick(TALK)}`);
+  }
+  return { text: parts.join(isCopied ? "\n" : "\n\n"), everyone };
+}
+
+test("600 messy groups: every name is in the list, or somewhere the person can see it", () => {
+  let listed = 0;
+  let total = 0;
+  for (let seed = 1; seed <= 600; seed++) {
+    const { text, everyone } = createMessyChat(seed);
+    let result = mergeChat(text);
+    if (result.questions[0]?.type === "list") result = mergeChat(text, [{ type: "list", key: "list", value: "all" }]);
+    const keys = new Set(result.people.map(({ name }) => nameKey(name)));
+    const visible = nameKey([...result.people.flatMap(({ text: own, change }) => [own, change?.from ?? ""]), ...result.otherLines.map((line) => line.text), listText(result)].join(" "));
+    for (const name of everyone) {
+      // The first few can be cut off before anyone copies them: only names that were written count.
+      if (!nameKey(text).includes(nameKey(name))) continue;
+      total++;
+      if (keys.has(nameKey(name))) listed++;
+      assert.ok(visible.includes(nameKey(name)), `seed ${seed}: ${name}\n${text}\n=> ${listText(result)}`);
+    }
+  }
+  assert.ok(listed / total > 0.99, `${listed} of ${total} names are in the list`);
+});

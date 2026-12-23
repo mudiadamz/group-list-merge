@@ -123,6 +123,7 @@ h2:focus, h3:focus { outline: none; }
 .quotes li { padding: .35rem 0; overflow-wrap: anywhere; }
 
 .people { margin-top: 1.1rem; border-top: 2px solid var(--ink); counter-reset: person; }
+.people:empty { display: none; }
 .person { position: relative; padding: .6rem 0 .6rem 2.5rem; border-bottom: 1.5px solid var(--line); counter-increment: person; }
 .person::before { content: counter(person); position: absolute; left: 0; width: 1.9rem; color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
 .person .name { font-weight: 700; overflow-wrap: anywhere; }

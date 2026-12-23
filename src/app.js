@@ -64,7 +64,7 @@ function renderSummary() {
   byId("versions").textContent = result.versionCount > 1
     ? `Dari ${result.versionCount} versi. Yang paling bawah dianggap paling baru.`
     : "Tempel juga versi yang lain, supaya nama yang hilang ketahuan.";
-  showText("over", result.overCount > 0 ? `${result.people.length} nama untuk ${result.places} tempat, jadi lebih ${result.overCount}.` : "");
+  showText("over", result.overCount > 0 ? `${result.people.length} nama untuk ${result.places} tempat, kelebihan ${result.overCount} nama.` : "");
 }
 
 function renderQuestions() {
@@ -101,7 +101,7 @@ function renderPeople() {
 }
 
 function tellMissing({ status, lastVersion, lastSender }) {
-  const by = lastSender ? ` dari ${lastSender}` : "";
+  const by = lastSender ? ` (dikirim ${lastSender})` : "";
   return status === "separate" ? `Ditulis terpisah${by}` : `Sempat hilang, terakhir ada di versi ke-${lastVersion}${by}`;
 }
 

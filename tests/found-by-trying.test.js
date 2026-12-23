@@ -10,6 +10,10 @@ test("'3 Pak Budi' and '3 Mei' without a dot are names, not packs and dates", ()
   assert.deepEqual(namesOf(mergeChat("1 Bu Rina\n2 Pak Joko\n3 Pak Budi\n4 Mei\n5 Tim")), ["Bu Rina", "Pak Joko", "Pak Budi", "Mei", "Tim"]);
 });
 
+test("the same number twice, also without dots", () => {
+  assert.deepEqual(namesOf(mergeChat("1 Andi\n2 Budi\n3 Siti\n3 Bu Rina\n5 Eko\n3 orang lagi")), ["Andi", "Budi", "Siti", "Bu Rina", "Eko"]);
+});
+
 test("a line that only an older version had can still be looked at", () => {
   const result = mergeChat("[23/12 18.00] A: Futsal\njam 19.00\n1. Andi\n2. Budi\n\nbawa rompi ya\n[23/12 18.05] B: Futsal\njam 20.00\n1. Andi\n2. Budi\n3. Sari");
   assert.deepEqual(result.otherLines.map(({ text }) => text), ["jam 19.00", "bawa rompi ya"]);
