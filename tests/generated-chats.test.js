@@ -113,9 +113,10 @@ test("600 messy groups: every name is in the list, or somewhere the person can s
     if (result.questions[0]?.type === "list") result = mergeChat(text, [{ type: "list", key: "list", value: "all" }]);
     const keys = new Set(result.people.map(({ name }) => nameKey(name)));
     const visible = nameKey([...result.people.flatMap(({ text: own, change }) => [own, change?.from ?? ""]), ...result.otherLines.map((line) => line.text), listText(result)].join(" "));
+    const written = new Set(text.split("\n").map((line) => bare(line.replace(/^\[.*?\] [^:]*: /, "").replace(/^(?:- |(?:\d\ufe0f\u20e3)+ |\d+[.)]? ?)/u, ""))));
     for (const name of everyone) {
       // The first few can be cut off before anyone copies them: only names that were written count.
-      if (!nameKey(text).includes(nameKey(name))) continue;
+      if (!written.has(nameKey(name))) continue;
       total++;
       if (keys.has(nameKey(name))) listed++;
       assert.ok(visible.includes(nameKey(name)), `seed ${seed}: ${name}\n${text}\n=> ${listText(result)}`);

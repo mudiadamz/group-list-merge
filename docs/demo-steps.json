@@ -1,0 +1,29 @@
+{
+  "url": "https://mudiadamz.github.io/group-list-merge/",
+  "back": "#a9dcf7",
+  "ink": "#1d2951",
+  "steps": [
+    {
+      "say": "Tiga orang menyalin list yang sama. Siapa yang hilang?",
+      "secs": 1.6
+    },
+    {
+      "say": "1. Tempel chat grupnya",
+      "type": [
+        "#chat",
+        "Futsal Jumat\n1. Andi\n2. Rina\n3. Sari\n\nFutsal Jumat\n1. Andi\n2. Rina\n3. Dodi\n\nFutsal Jumat\n1. Andi\n2. Rina\n3. Eko"
+      ],
+      "secs": 0.8
+    },
+    {
+      "say": "2. Yang sempat hilang langsung ketahuan",
+      "show": "#result",
+      "secs": 2.6
+    },
+    {
+      "say": "3. List lengkapnya tinggal dikirim",
+      "show": "#ready",
+      "secs": 2.6
+    }
+  ]
+}

@@ -14,7 +14,7 @@ export function readChat(text) {
   const versions = [];
   const otherLines = [];
   readMessages(text).forEach((message, index) => {
-    const { blocks, gaps } = findBlocks(message.lines);
+    const { blocks, gaps } = findBlocks(message);
     const leave = (lines) => otherLines.push(...lines.filter((line) => line !== "").map((line) => ({ text: line, sender: message.sender })));
     if (blocks.length === 0) return leave(gaps[0]);
     const known = new Set(versions.flatMap(({ header }) => header).filter(Boolean).map(lineKey));
@@ -47,8 +47,8 @@ function isPartial({ firstNumber, entries }, versions) {
 }
 
 // Runs of numbered or bulleted lines, and the lines before, between and after them (always one gap more than blocks).
-function findBlocks(lines) {
-  const markers = markBullets(lines.map(readMarker));
+function findBlocks({ lines, isCopied }) {
+  const markers = markBullets(lines.map(readMarker), isCopied);
   const blocks = [];
   const gaps = [];
   let current = null;
@@ -96,8 +96,8 @@ function isNextInLine({ number }, current, between, markers, i) {
     // Two people took the same number, or one was skipped.
     if (between.length === 0 && (number === current.lastNumber || number === current.lastNumber + 2)) return true;
   }
-  const next = markers.slice(i + 1).find(({ kind }) => kind !== "blank");
-  return number === 1 && next?.kind === "number" && next.number === 2;
+  const next = markers.slice(i + 1).filter(({ kind }) => kind !== "blank").slice(0, 3).find(({ kind }) => kind === "number");
+  return number === 1 && next?.number === 2; // a line of text may stand between the two
 }
 
 function startsNewBlock(marker, entry, current, between, markers, i) {
@@ -111,9 +111,10 @@ function startsNewBlock(marker, entry, current, between, markers, i) {
   return !isEveryOne; // some people number every line with 1
 }
 
-// Bullets are names, unless they describe the list ("- Tempat: GOR") or stand in a numbered one.
-function markBullets(markers) {
-  const numbered = new Set(markers.filter(({ kind, isBare }) => kind === "number" && !isBare).map(({ rest }) => readEntry(rest)).filter(Boolean).map(({ name }) => nameKey(name)));
+// Bullets are names, unless they describe the list ("- Tempat: GOR") or belong to a numbered one. One message
+// has one style. A paste without senders can hold versions in both, so there only bullets right at the numbers count.
+function markBullets(markers, isCopied) {
+  const numbered = new Set(markers.filter(({ kind, isBare, rest }) => kind === "number" && !(isBare && rest === "")).map(({ rest }) => readEntry(rest)).filter(Boolean).map(({ name }) => nameKey(name)));
   const result = [...markers];
   for (let start = 0; start < markers.length; start++) {
     if (markers[start].kind !== "bullet") continue;
@@ -122,7 +123,9 @@ function markBullets(markers) {
     const run = markers.slice(start, end + 1);
     const isDescription = run.every(({ rest }) => /^[^:]{2,20}:\s*\S/.test(rest));
     const names = run.map(({ rest }) => readEntry(rest)).filter(Boolean).map(({ name }) => nameKey(name));
-    if (isDescription || (numbered.size > 0 && !names.some((key) => numbered.has(key)))) {
+    const isAtNumbers = markers[start - 1]?.kind === "number" || markers.slice(end + 1).find(({ kind }) => kind !== "blank")?.kind === "number";
+    const isOther = numbered.size > 0 && !names.some((key) => numbered.has(key));
+    if (isDescription || (isOther && (isCopied || isAtNumbers))) {
       for (let i = start; i <= end; i++) result[i] = { kind: "text" };
     }
     start = end;

@@ -14,6 +14,17 @@ test("the same number twice, also without dots", () => {
   assert.deepEqual(namesOf(mergeChat("1 Andi\n2 Budi\n3 Siti\n3 Bu Rina\n5 Eko\n3 orang lagi")), ["Andi", "Budi", "Siti", "Bu Rina", "Eko"]);
 });
 
+test("a line of text between the first two names, without dots, does not hide the whole version", () => {
+  assert.deepEqual(namesOf(mergeChat("Nasi box\n1 Andi\nyang belum bayar segera ya\n2 Budi\n3 Sari")), ["Andi", "Budi", "Sari"]);
+});
+
+test("a bulleted version next to numbered ones is read, notes with bullets are not", () => {
+  const result = mergeChat("Futsal\n1 Andi\n2 Budi\n\nFutsal\n- Sari\n- Dodi\n- Eko");
+  assert.equal(result.versionCount, 2);
+  assert.equal(mergeChat("[23/12 18.00] A: Futsal\n1. Andi\n2. Budi\n\n- bayar ke Rina\n- bawa minum").versionCount, 1);
+  assert.deepEqual(namesOf(mergeChat("1. Andi\n- 2 porsi\n2. Budi\n- 1 porsi")), ["Andi", "Budi"]);
+});
+
 test("a line that only an older version had can still be looked at", () => {
   const result = mergeChat("[23/12 18.00] A: Futsal\njam 19.00\n1. Andi\n2. Budi\n\nbawa rompi ya\n[23/12 18.05] B: Futsal\njam 20.00\n1. Andi\n2. Budi\n3. Sari");
   assert.deepEqual(result.otherLines.map(({ text }) => text), ["jam 19.00", "bawa rompi ya"]);
