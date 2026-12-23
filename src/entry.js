@@ -2,9 +2,9 @@
 import { saysCancel } from "./cancel-words.js";
 import { withoutEmoji } from "./names.js";
 
-const UNITS = "porsi|orang|org|pcs|pc|box|dus|bungkus|bks|kg|kilo|lembar|tiket|seat|kursi|anak|dewasa|pax|set|pasang|biji|buah|kotak|cup|gelas|botol|motor|mobil|rb|ribu|k|jt|juta|hari|malam|jam|slot|unit|ekor|pak|loyang|toples";
-/** "3 orang" and "20 Desember" are amounts and dates, not the third name. */
-export const COUNTED = new RegExp(`^(?:${UNITS}|jan|januari|feb|februari|mar|maret|apr|april|mei|jun|juni|jul|juli|agu|agt|agustus|sep|sept|september|okt|oktober|nov|november|des|desember|menit|minggu|bulan|tahun|x|lagi|besar|nama|peserta|pemain|tempat|tim)(?![\\p{L}\\p{N}])`, "iu");
+const UNITS = "porsi|orang|org|pcs|pc|box|dus|bungkus|bks|kg|kilo|lembar|tiket|seat|kursi|anak|dewasa|pax|set|pasang|biji|buah|kotak|cup|gelas|botol|motor|mobil|rb|ribu|k|jt|juta|hari|malam|jam|slot|unit|ekor|loyang|toples";
+/** "3 orang" is an amount, not the third name. */
+export const COUNTED = new RegExp(`^(?:${UNITS}|menit|minggu|bulan|tahun|x|lagi|peserta|pemain|tempat)(?![\\p{L}\\p{N}])`, "iu");
 
 const STATUS = "✅☑✔❌❎✖🚫💰💵💸🆗⏳";
 const NOTE_WORDS = "lunas|sudah|udah|dah|sdh|udh|belum|blm|blom|bayar|tf|transfer|dp|cash|cancel|batal|mundur|ga jadi|gak jadi|nggak jadi|tidak jadi|ga bisa|gak bisa|ga ikut|gak ikut|tidak ikut|hadir|ikut|nyusul|otw|ok|oke|done|fix|izin|ijin|telat|bawa|pesan|pinjam|titip|sekeluarga|plus";

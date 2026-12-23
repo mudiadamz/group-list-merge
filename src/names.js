@@ -23,6 +23,7 @@ export function isMaybeSame(a, b) {
   const [leftDigits, rightDigits] = [left, right].map((words) => words.filter((word) => /\d/.test(word)).join(" "));
   if (leftDigits && rightDigits && leftDigits !== rightDigits) return false;
   if (left.join("") === right.join("")) return true;
+  if (left.length > 2 && right.length > 2 && left[0] === right[0] && left[1] === right[1]) return true; // "Budi mie ayam", "Budi mie goreng"
   return left.length <= right.length ? fitsInto(left, right) : fitsInto(right, left);
 }
 

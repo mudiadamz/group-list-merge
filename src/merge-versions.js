@@ -33,6 +33,7 @@ export function mergeChat(text, answers = []) {
   const ordered = putInOrder(same.people, versions, newest);
 
   const header = chooseHeader(versions, newest, find);
+  otherLines.push(...findLeftLines(versions, newest, header.lines));
   const cancels = findCancels(ordered, otherLines, [...header.lines, ...newest.footer, ...newest.inner.map((line) => line.text)]);
   const out = ordered.filter(({ id }) => find("out", id) === "yes");
   const people = ordered.filter((person) => !out.includes(person));
@@ -69,7 +70,8 @@ function askTwice(versions, find) {
   versions.forEach((version, versionIndex) => {
     const counts = new Map();
     version.entries.forEach((entry, position) => {
-      const key = nameKey(entry.name);
+      const sameName = nameKey(entry.name);
+      const key = find("apart", sameName) === "yes" ? `${sameName}~${noteKey(entry.note)}` : sameName;
       const count = (counts.get(key) ?? 0) + 1;
       counts.set(key, count);
       const id = count === 1 ? key : `${key}#${count}`;
@@ -105,7 +107,7 @@ function joinSame(list, find) {
   for (let i = 0; i < people.length; i++) {
     for (let j = i + 1; j < people.length; j++) {
       const [a, b] = [people[i], people[j]];
-      if (a.key === b.key || !isMaybeSame(nameOf(a), nameOf(b)) || wereTogether(a, b)) continue;
+      if (nameKey(nameOf(a)) === nameKey(nameOf(b)) || !isMaybeSame(nameOf(a), nameOf(b)) || wereTogether(a, b)) continue;
       const key = [a.id, b.id].sort().join("|");
       const answer = find("same", key);
       if (answer === "yes") {
@@ -159,7 +161,7 @@ function putInOrder(people, versions, newest) {
 }
 
 function chooseHeader(versions, newest, find) {
-  const others = versions.filter((version) => version !== newest && version.header.length > 0);
+  const others = versions.filter((version) => version !== newest && !version.isPartial && version.header.length > 0);
   const last = others.at(-1)?.header ?? [];
   if (newest.header.length === 0 || last.length === 0) return { lines: newest.header.length > 0 ? newest.header : last, questions: [] };
   const known = new Set(others.flatMap(({ header }) => header.filter(Boolean).map(lineKey)));
@@ -169,6 +171,20 @@ function chooseHeader(versions, newest, find) {
   if (choice === newText || choice === oldText) return { lines: choice.split("\n"), questions: [] };
   const labelOf = (lines) => lines.filter(Boolean).join(" / ").replace(/[*_~]/g, "");
   return { lines: newest.header, questions: [{ type: "title", key: "title", text: "Judul di atas list ini beda. Pakai yang mana?", options: [{ label: labelOf(newest.header), value: newText }, { label: labelOf(last), value: oldText }] }] };
+}
+
+// What stood around an older version and is no longer there.
+function findLeftLines(versions, newest, header) {
+  const seen = new Set([...header, ...newest.footer, ...newest.inner.map(({ text }) => text)].map((text) => text.toLowerCase()));
+  const left = [];
+  for (const { header: above, inner, footer, sender } of versions) {
+    for (const text of [...above, ...inner.map((line) => line.text), ...footer]) {
+      if (text === "" || seen.has(text.toLowerCase())) continue;
+      seen.add(text.toLowerCase());
+      left.push({ text, sender });
+    }
+  }
+  return left;
 }
 
 const askCancel = ({ id, name }, quote) => ({ type: "out", key: id, name, quote, text: `${name} batal ikut?`, options: [{ label: "Ya, batal ikut", value: "yes" }, { label: "Tetap ikut", value: "no" }] });

@@ -73,6 +73,7 @@ function findBlocks(lines) {
     else current.emptyCount++;
   });
   gaps.push(between);
+  for (const block of blocks) if (block.isBulleted) block.lastNumber = block.entries.length + block.emptyCount;
   return dropEmptyBlocks(blocks, gaps);
 }
 

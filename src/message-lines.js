@@ -22,9 +22,10 @@ export function readMessages(text) {
 }
 
 // Marks for the direction of writing, hard spaces and other things nobody can see.
-const cleanText = (text) => text.replace(/\r\n?|\u2028|\u2029/g, "\n").replace(/[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").replace(/[\u00a0\u2000-\u200a\u202f\u3000\t]/g, " ").split("\n").map((line) => line.trim()).join("\n");
+const cleanText = (text) => text.replace(/\r\n?|\u2028|\u2029/g, "\n").replace(/<(?:pesan ini diedit|this message was edited)>/gi, "").replace(/[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").replace(/[\u00a0\u2000-\u200a\u202f\u3000\t]/g, " ").split("\n").map((line) => line.trim()).join("\n");
 
-const BULLET = /^(?:[•●▪◦‣·○➢➤▶👉🔹🔸◾▫–—✓✔☑✅*-]\ufe0f?\s+(.+)|[-•]([^\s\-–—•].*)|[-•])$/u;
+const CHECK_BOX = /^[✓✔☑✅⬜☐▢◻□]\ufe0f?\s+\S/u; // says something about the person, so it stays in the text
+const BULLET = /^(?:[•●▪◦‣·○➢➤▶►➡→👉🔹🔸◾▫■⚪⚫🔴🔵🟢🟡⭐🌟–—*-]\ufe0f?\s+(.+)|[-•]([^\s\-–—•].*)|[-•])$/u;
 
 /** { kind: "number" | "bullet" | "blank" | "text", number, rest, isBare } */
 export function readMarker(raw) {
@@ -40,6 +41,7 @@ export function readMarker(raw) {
   }
   const bare = line.match(/^(\d{1,3})(?:\s+(\D.*))?$/);
   if (bare && !COUNTED.test(bare[2] ?? "")) return { ...numbered(Number(bare[1]), bare[2] ?? ""), isBare: true };
+  if (CHECK_BOX.test(line)) return { kind: "bullet", rest: line };
   const bullet = line.match(BULLET);
   if (bullet) return { kind: "bullet", rest: (bullet[1] ?? bullet[2] ?? "").trim() };
   return { kind: "text" };
