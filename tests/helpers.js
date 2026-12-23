@@ -3,6 +3,7 @@ import { mergeChat } from "../src/merge-versions.js";
 
 export const namesOf = (result) => result.people.map(({ name }) => name);
 export const missingOf = (result) => result.people.filter(({ status }) => status === "missing").map(({ name }) => name);
+export const sectionsOf = (result) => result.sections.map(({ label, people }) => [label, people.map(({ name }) => name)]);
 export const askedOf = (result, type) => result.questions.filter((question) => question.type === type);
 
 /** Answer the first question of a type with the option that has this value. */

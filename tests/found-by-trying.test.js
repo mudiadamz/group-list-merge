@@ -69,12 +69,6 @@ test("two people with one name and another note can be kept apart", () => {
   assert.deepEqual([apart.questions, missingOf(apart)], [[], ["Bu Sari"]]);
 });
 
-test("two sections in one message are two lists, also over several versions", () => {
-  const text = "[23/12 18.00] A: Hadir\n1. Andi\n\nTidak hadir\n1. Budi\n[23/12 18.05] B: Hadir\n1. Andi\n2. Sari\n\nTidak hadir\n1. Budi";
-  assert.deepEqual(namesOf(mergeChat(text, reply(text, [], "list", "hadir"))), ["Andi", "Sari"]);
-  assert.deepEqual(namesOf(mergeChat(text, reply(text, [], "list", "tidakhadir"))), ["Budi"]);
-});
-
 test("an answer 'same person' is not asked again through a third spelling", () => {
   const text = "1. Rizky\n2. Andi\n\n1. Rizki\n2. Andi\n\n1. Rizki P\n2. Andi";
   let answers = [];

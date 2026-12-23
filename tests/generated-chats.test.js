@@ -124,3 +124,80 @@ test("600 messy groups: every name is in the list, or somewhere the person can s
   }
   assert.ok(listed / total > 0.99, `${listed} of ${total} names are in the list`);
 });
+
+const HEADINGS = [["Pemain", "Cadangan"], ["*Kiper*", "*Pemain*", "*Cadangan*"], ["Tim A:", "Tim B:"], ["HADIR", "TIDAK HADIR"], ["Dewasa", "Anak"], ["Pemain (maks 10 orang)", "Waiting list"], ["", "Cadangan"]];
+
+// People add themselves to a section or move themselves, often in a copy that is not the newest.
+function createSectionedChat(seed, isMessy = false) {
+  const random = createRandom(seed * 104729);
+  const pick = (list) => list[random(list.length)];
+  const [title, headings, commonMark, prefix] = [pick(TITLES.filter((lines) => lines.length > 0)), pick(HEADINGS), pick(MARKS), pick(PREFIXES)];
+  const gap = random(2) === 0 ? [""] : [];
+  const pool = [...NAMES].sort(() => random(3) - 1);
+  const versions = [headings.map((_, i) => pool.splice(0, i === 0 ? 3 : 1 + random(2)))];
+  const lastSection = new Map();
+  const written = [];
+  const count = 3 + random(5);
+  for (let i = 1; i < count; i++) {
+    const next = versions[Math.max(0, versions.length - 1 - random(3))].map((names) => [...names]);
+    const from = random(next.length);
+    if (random(3) === 0 && next[from].length > 1) next[(from + 1) % next.length].push(next[from].pop()); // somebody moves
+    else next[random(next.length)].push(pool.shift());
+    versions.push(next);
+  }
+  const text = versions.map((sections, i) => {
+    const mark = isMessy ? pick(MARKS) : commonMark;
+    const lines = isMessy && random(5) === 0 ? [] : [...title];
+    let shown = sections.map((names, s) => ({ names, s }));
+    if (isMessy && random(5) === 0) shown = shown.filter(({ s }) => s !== shown.length - 1); // a section left out
+    for (const { names, s } of shown) {
+      if (s > 0 || headings[0] === "") lines.push(...(s > 0 ? gap : []));
+      if (headings[s] !== "") lines.push(isMessy && random(4) === 0 ? headings[s].toUpperCase() : headings[s]);
+      names.forEach((name, n) => lines.push(mark(n + 1) + name + (isMessy ? pick(NOTES) : "")));
+      if (isMessy && random(6) === 0) lines.push("yang belum bayar segera ya");
+      for (const name of names) {
+        lastSection.set(name, s);
+        written.push(name);
+      }
+    }
+    const talk = isMessy && random(3) === 0 ? `\n${prefix(i, "Tetangga") || "\n"}${pick(TALK)}` : "";
+    return `${prefix(i, `Anggota ${i}`)}${lines.join("\n")}${talk}`;
+  }).join(prefix(0, "x") ? "\n" : "\n\n");
+  return { text, headings, newest: versions.at(-1), lastSection, versionCount: versions.length, written: new Set(written) };
+}
+
+test("400 generated groups with sections: everybody once, in the section where they stood last", () => {
+  for (let seed = 1; seed <= 400; seed++) {
+    const { text, headings, newest, lastSection, versionCount } = createSectionedChat(seed);
+    const result = mergeChat(text);
+    const about = `seed ${seed}\n${text}\n=> ${listText(result)}`;
+    assert.equal(result.versionCount, versionCount, about);
+    assert.equal(result.sections.length, headings.length, about);
+    headings.forEach((_, s) => {
+      const { people } = result.sections[s];
+      assert.deepEqual(people.map(({ name }) => nameKey(name)).sort(), [...lastSection].filter(([, section]) => section === s).map(([name]) => nameKey(name)).sort(), about);
+      assert.deepEqual(people.filter(({ status }) => status === "here").map(({ name }) => nameKey(name)), newest[s].map(nameKey), about);
+    });
+    const again = mergeChat(listText(result));
+    assert.deepEqual(again.sections.map(({ people }) => people.map((person) => person.text)), result.sections.map(({ people }) => people.map((person) => person.text)), about);
+  }
+});
+
+test("600 messy groups with sections: every written name is in sight", () => {
+  let listed = 0;
+  let total = 0;
+  for (let seed = 1; seed <= 600; seed++) {
+    const { text, written } = createSectionedChat(seed, true);
+    let result = mergeChat(text);
+    if (result.questions[0]?.type === "list") result = mergeChat(text, [{ type: "list", key: "list", value: "all" }]);
+    const keys = new Set(result.people.map(({ name }) => nameKey(name)));
+    const visible = nameKey([...result.people.map((person) => person.text), ...result.otherLines.map((line) => line.text)].join(" "));
+    const sent = nameKey(listText(result));
+    for (const name of written) {
+      total++;
+      if (keys.has(nameKey(name)) && sent.includes(nameKey(name))) listed++;
+      assert.ok(visible.includes(nameKey(name)), `seed ${seed}: ${name}\n${text}\n=> ${listText(result)}`);
+    }
+  }
+  assert.ok(listed / total > 0.99, `${listed} of ${total} names are in the list`);
+});
