@@ -197,3 +197,7 @@ test("one name in two sessions or under two dishes is no question", () => {
   const result = mergeChat(chat(menu, `${menu}\n2. Reno`, `${menu}\n2. Oki`));
   assert.deepEqual([result.questions, result.sections.map(({ people }) => people.length)], [[], [2, 3]]);
 });
+
+test("a long team name above the first names is shown as their heading", () => {
+  assert.deepEqual(mergeChat("Turnamen\nTim Merah Kampung Melati Indah\n1. Andi\n\nTim Biru\n1. Eko").sections.map(({ label }) => label), ["Tim Merah Kampung Melati Indah", "Tim Biru"]);
+});

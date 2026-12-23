@@ -73,7 +73,8 @@ function addSection(version, block, gap) {
   // "Makan siang / Nasi goreng" above the first names and "Mie ayam" above the next: the last line names the first section.
   const [first] = version.sections;
   const above = version.title.filter(Boolean);
-  if (!heading && first.label === "" && above.length > 1) first.label = cleanLabel(above.at(-1));
+  const firstWord = (text) => cleanLabel(text).toLowerCase().split(" ")[0];
+  if (first.label === "" && above.length > 1 && (!heading || firstWord(above.at(-1)) === firstWord(label))) first.label = cleanLabel(above.at(-1));
 }
 
 // "Tim A" only has to be said where there is a "Tim B". A single "Lapangan 2" above the names belongs to the title.

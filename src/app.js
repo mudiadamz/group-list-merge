@@ -94,7 +94,7 @@ function renderPeople() {
     const { people, isContinued } = section;
     const list = element("ol", { className: "people" }, ...people.map((person, i) => showPerson(person, (isContinued ? total : 0) + i + 1)));
     total += Math.max(people.length, section.emptyUntil);
-    return result.sections.length > 1 ? element("section", { className: "part" }, ...showHeading(section), list) : list;
+    return result.sections.length > 1 || section.label ? element("section", { className: "part" }, ...showHeading(section), list) : list;
   });
   byId("people").replaceChildren(...parts);
 }
