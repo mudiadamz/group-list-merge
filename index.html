@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- connect-src 'none': the browser itself blocks sending what is pasted here. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>List Lengkap: gabungkan semua versi list dari grup WA</title>
+  <meta name="description" content="Tempel semua versi list dari grup WA, langsung jadi satu list yang lengkap. Nama yang sempat hilang ketahuan. Gratis, tanpa daftar.">
+  <meta name="theme-color" content="#a9dcf7">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="List Lengkap">
+  <meta property="og:title" content="List Lengkap: gabungkan semua versi list dari grup WA">
+  <meta property="og:description" content="Tempel semua versi list dari grup WA, langsung jadi satu list yang lengkap. Gratis, tanpa daftar.">
+  <meta property="og:url" content="https://mudiadamz.github.io/group-list-merge/">
+  <meta property="og:image" content="https://mudiadamz.github.io/group-list-merge/docs/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Beberapa versi list futsal di kiri, satu list lengkap di kanan, dengan Sari dan Dodi yang sempat hilang">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://mudiadamz.github.io/group-list-merge/">
+  <link rel="icon" type="image/png" sizes="64x64" href="./docs/icon-64.png">
+  <link rel="apple-touch-icon" href="./docs/icon-180.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <main>
+    <section class="paste">
+      <div class="inner">
+        <p class="brand">List Lengkap</p>
+        <h1><label for="chat">Tempel semua versi list dari grup WA, langsung jadi satu list yang lengkap.</label></h1>
+        <textarea id="chat" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hint" placeholder="Tempel chat grupnya di sini"></textarea>
+        <p id="hint" class="hint">Di grup, tekan lama satu list, pilih list yang lain, lalu salin. Boleh juga ditempel satu per satu, yang paling baru di bawah.</p>
+        <p id="message-paste" class="banner" role="status" hidden></p>
+        <div class="paste-actions">
+          <button type="button" id="try-example" class="button">Coba contoh</button>
+          <button type="button" id="clear-all" class="button" hidden>Kosongkan</button>
+          <button type="button" id="undo-clear" class="button" hidden>Kembalikan</button>
+        </div>
+        <p class="privacy">Semuanya tetap di HP kamu. Tidak ada yang dikirim atau disimpan.</p>
+        <noscript><p class="privacy">Halaman ini belum bisa jalan di sini. Coba buka lewat aplikasi internet yang lain, ya.</p></noscript>
+      </div>
+    </section>
+
+    <section class="result" id="result" aria-labelledby="headline" hidden>
+      <div class="inner">
+        <div id="summary">
+          <h2 id="headline" tabindex="-1"></h2>
+          <p id="versions" class="note"></p>
+          <p id="over" class="over" hidden></p>
+        </div>
+
+        <div id="questions" class="notice" hidden>
+          <h3 id="questions-title" tabindex="-1">Cek dulu, ya</h3>
+          <ul id="question-list"></ul>
+        </div>
+        <div id="unclear" class="notice" hidden>
+          <h3>Ada yang bilang batal</h3>
+          <p>Belum jelas siapa orangnya, jadi list-nya tidak diubah.</p>
+          <ul id="unclear-list" class="quotes"></ul>
+        </div>
+
+        <ol id="people" class="people"></ol>
+
+        <div id="answers" class="answers" hidden>
+          <h3>Pilihanmu</h3>
+          <ul id="answer-list"></ul>
+        </div>
+        <details id="other" class="other" hidden>
+          <summary>Baris yang tidak masuk list (<span id="other-count">0</span>)</summary>
+          <ul id="other-list" class="quotes"></ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="ready" id="ready" aria-labelledby="ready-title" hidden>
+      <div class="inner">
+        <h2 id="ready-title">Siap dikirim</h2>
+        <p id="bubble" class="bubble"></p>
+        <p id="problem" class="problem" role="status"></p>
+        <button type="button" id="send" class="button main wide">Kirim ke WhatsApp</button>
+        <button type="button" id="copy" class="button wide">Salin</button>
+        <p id="message" class="message" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="bar" class="bar" hidden>
+    <p><span id="bar-label"></span> <strong id="bar-count"></strong></p>
+    <a id="bar-link" href="#ready" class="button main">Lihat hasilnya</a>
+  </div>
+</body>
+</html>
