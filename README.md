@@ -57,12 +57,6 @@ Futsal dan badminton, arisan, pesan makan bareng, patungan, acara sekolah, kerja
 
 **Tersimpan di mana?** Tidak di mana-mana. Begitu halamannya ditutup, chatnya hilang.
 
-## Mau yang seperti ini untuk usaha Anda?
-
-Saya juga memasang otomatisasi untuk usaha, misalnya pesanan dari chat yang langsung tercatat atau rekap yang terkirim sendiri.
-
-**[Lihat jasa otomatisasinya](https://admuiux.com/checkout/jasa-automation)**
-
 ---
 
 ## Buat developer
