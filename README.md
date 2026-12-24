@@ -98,3 +98,7 @@ Catatan pengerjaan, keputusan tersulit, dan kesalahannya ada di [NOTES.md](NOTES
 ## English summary
 
 A static page for people in Indonesia who sign up for things in WhatsApp groups by copying a list and adding their name. When two people copy the same version, one name gets lost. Paste every version and get one complete list, with the names that had gone missing on top. Sections such as players and reserves stay apart, each with its own heading and numbers. Anything uncertain (similar names, cancellations, two lists in one chat) is asked, not guessed. Vanilla JavaScript, no dependencies, no build step, no requests to other hosts, nothing stored. MIT licence.
+
+## Pembuatnya
+
+Dibuat oleh [Adam Mudianto](https://mudiadamz.github.io/speaking/), developer lead. Membuat software sejak 2015. Ada yang mau ditanyakan? Sapa saja di [Threads @adm.uiux](https://www.threads.com/@adm.uiux).
