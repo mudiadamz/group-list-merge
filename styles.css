@@ -195,3 +195,6 @@ h2:focus, h3:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* ---- Who made it ---- */
+.maker { padding: 1.1rem 1rem 1.3rem; font-size: .92rem; text-align: center; }
