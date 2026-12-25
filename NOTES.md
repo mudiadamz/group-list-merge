@@ -2,9 +2,11 @@
 
 ## Status
 
-v0.2.0, 2026-12-24. Live at the GitHub Pages address of this repository, so a push to main updates it. `docs/demo.gif` is filmed from `docs/demo-steps.json`. The steps, the first screen and the example were compared between v0.1.0 and v0.2.0 at 360, 320 and 1200 px: the same pictures, pixel for pixel.
+v0.2.0, 2026-12-24. Live at https://gabung.admuiux.com since 2026-12-25 (the Vercel project group-list-merge, updated by a push to main). `docs/demo.gif` is filmed from `docs/demo-steps.json`. The steps, the first screen and the example were compared between v0.1.0 and v0.2.0 at 360, 320 and 1200 px: the same pictures, pixel for pixel.
 
 The address stands in `index.html` (canonical, og:url, og:image), once in `README.md`, in `docs/demo-steps.json` and in the repository's homepage field. Change those when it moves.
+
+The first address, https://mudiadamz.github.io/group-list-merge/, stays online without a redirect, as it is already shared. A push to main updates it too. `.vercelignore` keeps everything the page does not need off the Vercel address.
 
 Tested with Node and headless Chrome on Windows 11, at 360 and 320 px wide. Not yet tried on a real phone.
 

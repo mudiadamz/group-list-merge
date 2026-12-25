@@ -12,7 +12,7 @@ Langsung jalan di HP. Tanpa daftar, tanpa pasang aplikasi.
 
 </div>
 
-[live]: https://mudiadamz.github.io/group-list-merge/
+[live]: https://gabung.admuiux.com/
 
 ## Pernah begini?
 
