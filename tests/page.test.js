@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { EXAMPLE } from "../src/example.js";
 import { mergeChat } from "../src/merge-versions.js";
 import { missingOf } from "./helpers.js";
+import { openPage } from "./open-page.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const html = read("index.html");
@@ -67,4 +68,24 @@ test("the example shows what the page is for: two names are back, one question",
   const result = mergeChat(EXAMPLE);
   assert.deepEqual(missingOf(result), ["Sari", "Dodi"]);
   assert.deepEqual(result.questions.map(({ text }) => text), ["Budi batal ikut?"]);
+});
+
+test("text pasted before the script runs is kept and read", async () => {
+  const text = "1. Andi\n2. Budi";
+  const page = await openPage({ early: { chat: text }, focused: "chat" });
+  assert.equal(page.byId("chat").value, text);
+  assert.equal(page.byId("result").hidden, false);
+  assert.equal(page.byId("bar-count").textContent, "2 nama");
+  assert.equal(page.focused(), "chat");
+});
+
+test("the example is only offered once a tap on it works, and its room is kept until then", async () => {
+  assert.match(read("styles.css"), /\.is-waiting \{ visibility: hidden; \}/);
+  const page = await openPage();
+  const example = page.byId("try-example");
+  assert.equal(page.wasWaiting, true);
+  assert.equal(example.classList.contains("is-waiting"), false);
+  example.fire("click");
+  assert.notEqual(page.byId("chat").value, "");
+  assert.match(read("src/app.js"), /render\(\);[\s\S]*classList\.remove\("is-waiting"\);[^\n]*\n\}?\s*$/);
 });

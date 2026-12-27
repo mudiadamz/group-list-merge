@@ -16,6 +16,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+.is-waiting { visibility: hidden; } /* until the script runs; its room is kept */
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;

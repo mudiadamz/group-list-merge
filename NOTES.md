@@ -44,6 +44,7 @@ In WhatsApp groups people sign up by copying the list and adding their own name.
 - Versions in the order of their times, when every version has one and all can be read in one way only. "05/06" next to "06/05", "9.10" without anything that shows a 24-hour clock, December next to January without a year, or prefixes of two kinds: the pasted order stays.
 - 102 `node --test` tests. For v0.2.0 the tests of the three new things were committed failing, before the code; 5 more came from pasting 34 odd chats by hand and from looking at the screenshots. 5 run over generated groups: 300 tidy plain ones and 400 tidy ones with sections, which must come out exactly right, and 600 messy ones of each kind, where every written name must be in sight.
 - Checked in Chrome: the example, a pasted chat, a question answered, "batal ikut" and undo, copy, share sheet and wa.me (both simulated), clear and undo, two lists. No console error, no sideways scroll, no request to another host, nothing stored. For v0.2.0 the same again at 360 and 320 px, and Pemain with Cadangan, someone who moved, a section that is gone, a list of 25 names.
+- "Coba contoh" is only shown once a tap on it works; text pasted before the script runs is kept (`tests/open-page.js` runs `app.js` for this).
 
 ## Left
 

@@ -227,3 +227,4 @@ byId("send").addEventListener("click", async () => {
 });
 
 render();
+byId("try-example").classList.remove("is-waiting"); // last: a tap on it works from here on
